@@ -13,6 +13,17 @@ storage/
 .cache/
 *.env
 
+# Data & Machine Learning Artifacts
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.pkl
+models/*.pkl
+# Allow required lightweight trained model binaries for production inference (<200KB)
+!models/financial_inclusion_model.joblib
+!api/app/ml/financial_inclusion_model.joblib
+
 # SQLite Databases & Storage
 database/*.sqlite
 database/*.sqlite3

@@ -68,5 +68,5 @@ class ESGAssessmentResponse(BaseModel):
     model_version: str = Field(default="v0.1.0-esg-standard")
     is_demonstration_baseline: bool = Field(default=True, description="Architectural baseline algorithm; pending empirical calibration")
     disclaimer: str = Field(
-        default="Scoring model reflects taxonomy-aligned baseline criteria. Verification should be accompanied by formal environmental auditing."
+        default="Scoring model reflects taxonomy-aligned baseline criteria. Rate discount is an illustrative demonstration benchmark, not an actual financing offer or guaranteed credit facility."
     )

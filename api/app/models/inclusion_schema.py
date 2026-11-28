@@ -1,43 +1,62 @@
 """
 GreenCredit AI - Financial Inclusion Prediction Schemas
+10Alytics Global Hackathon 2026 - Finance Track
 """
 
 from pydantic import BaseModel, Field
-from typing import List
+from typing import List, Optional
 
 
 class FeatureContribution(BaseModel):
     feature: str = Field(..., description="Name of the predictive indicator")
     impact: str = Field(..., description="'positive', 'negative', or 'neutral'")
-    weight: float = Field(..., description="Normalized contribution score between -1.0 and 1.0")
+    weight: float = Field(..., description="Contribution score or feature weight")
     explanation: str = Field(..., description="Human-readable explanation of impact")
 
 
 class InclusionPredictionRequest(BaseModel):
-    applicant_name: str = Field(..., json_schema_extra={"example": "Amara Diallo"}, description="Applicant or business owner full name")
-    country: str = Field(default="Kenya", json_schema_extra={"example": "Kenya"}, description="Country of residence / operation")
+    applicant_name: str = Field(..., json_schema_extra={"example": "Amara Diallo"}, description="Applicant or survey respondent full name")
+    country: str = Field(default="Kenya", json_schema_extra={"example": "Kenya"}, description="Country of residence / survey")
     region_type: str = Field(default="semi-urban", json_schema_extra={"example": "semi-urban"}, description="'urban', 'semi-urban', or 'rural'")
     gender: str = Field(..., json_schema_extra={"example": "female"}, description="'female', 'male', 'other', or 'undisclosed'")
-    age: int = Field(..., ge=18, le=100, json_schema_extra={"example": 32}, description="Age in years")
-    education_level: str = Field(default="secondary", json_schema_extra={"example": "secondary"}, description="'none', 'primary', 'secondary', 'tertiary', 'vocational'")
+    age: int = Field(..., ge=16, le=100, json_schema_extra={"example": 32}, description="Age in years (>= 16)")
+    education_level: str = Field(default="secondary", json_schema_extra={"example": "secondary"}, description="Highest level of education")
     mobile_money_access: bool = Field(default=True, json_schema_extra={"example": True}, description="Whether applicant uses mobile money wallets")
-    formal_bank_account: bool = Field(default=False, json_schema_extra={"example": False}, description="Whether applicant possesses a formal bank account")
-    monthly_income_usd: float = Field(..., ge=0, json_schema_extra={"example": 450.0}, description="Estimated monthly income in USD")
-    informal_income_ratio: float = Field(default=0.4, ge=0.0, le=1.0, json_schema_extra={"example": 0.4}, description="Proportion of income derived from informal economy")
+    formal_bank_account: bool = Field(default=False, json_schema_extra={"example": False}, description="Self-reported bank account status")
+    monthly_income_usd: float = Field(default=450.0, ge=0, json_schema_extra={"example": 450.0}, description="Estimated monthly income in USD (contextual marker)")
+    informal_income_ratio: float = Field(default=0.4, ge=0.0, le=1.0, json_schema_extra={"example": 0.4}, description="Proportion of income from informal activities")
     savings_frequency: str = Field(default="monthly", json_schema_extra={"example": "monthly"}, description="'never', 'irregular', 'monthly', 'weekly'")
-    utility_bill_payment_rate: float = Field(default=0.85, ge=0.0, le=1.0, json_schema_extra={"example": 0.85}, description="Proportion of on-time utility / airtime payments")
+    utility_bill_payment_rate: float = Field(default=0.85, ge=0.0, le=1.0, json_schema_extra={"example": 0.85}, description="On-time payment consistency rate")
+
+    # Additional demographic features from the Kaggle / Zindi empirical dataset
+    cellphone_access: Optional[bool] = Field(default=None, description="Direct cellphone access marker (maps to survey)")
+    relationship_with_head: Optional[str] = Field(default="Head of Household", description="Relationship to head of household")
+    marital_status: Optional[str] = Field(default="Married/Living together", description="Marital status")
+    job_type: Optional[str] = Field(default="Self employed", description="Occupation or primary income source")
+    household_size: Optional[int] = Field(default=4, ge=1, le=30, description="Total individuals in domicile")
 
 
 class InclusionPredictionResponse(BaseModel):
     applicant_name: str
     country: str
-    inclusion_probability: float = Field(..., description="Calculated probability (0.0 to 1.0) of successful credit inclusion")
-    predicted_credit_tier: str = Field(..., description="Risk tier classification: Tier 1, Tier 2, or Tier 3")
-    estimated_credit_score: int = Field(..., description="Estimated synthetic credit score on 300-850 range")
-    ai_confidence_score: float = Field(..., description="Model epistemic confidence score")
-    key_drivers: List[FeatureContribution] = Field(..., description="Explainable feature breakdown")
-    model_version: str = Field(default="v0.1.0-baseline-heuristic")
-    is_demonstration_baseline: bool = Field(default=True, description="Flag indicating foundation baseline heuristic; not final verified ML production artifact")
+    inclusion_probability: float = Field(..., description="Estimated probability (0.0 to 1.0) of formal bank account ownership")
+    predicted_bank_account: int = Field(..., description="Predicted account ownership class: 1 (Banked) or 0 (Unbanked)")
+    predicted_class_label: str = Field(..., description="Descriptive prediction label")
+    model_used: str = Field(..., description="Reporting exact model: Trained ML vs Baseline Fallback")
+    model_name: str = Field(..., description="Algorithm name (e.g. GradientBoostingClassifier)")
+    model_version: str = Field(..., description="Semantic model version (e.g. v1.0.0-gradient-boosting)")
+    is_trained_ml: bool = Field(..., description="True if generated by genuine trained ML pipeline, False if fallback")
+    is_demonstration_baseline: bool = Field(..., description="True if generated by fallback heuristic, False if trained ML")
+    confidence_score: float = Field(..., description="Model epistemic / ROC-AUC benchmark confidence score")
+    key_drivers: List[FeatureContribution] = Field(..., description="Explainable feature breakdown based on model importance")
+    features_consumed: List[str] = Field(default=[], description="Features consumed by the trained machine learning pipeline")
+    features_supplementary: List[str] = Field(default=[], description="Supplementary context features collected for fintech underwriting")
+
+    # Backward compatibility fields for legacy clients/tests
+    ai_confidence_score: float = Field(..., description="Legacy confidence score alias")
+    predicted_credit_tier: str = Field(..., description="Legacy tier classification based on inclusion probability")
+    estimated_credit_score: int = Field(..., description="Synthetic index mapping (300 to 850 range) for legacy views")
+
     disclaimer: str = Field(
-        default="This is an architectural baseline score developed for foundation testing. Final production model will be trained on authenticated IMF / Kaggle financial inclusion benchmarks."
+        default="This model predicts the probability of formal bank account ownership using empirical survey data (Zindi / FinMark Trust, N=23,524). It serves as a research indicator of financial inclusion and does not represent credit default risk, credit approval, or a loan underwriting decision."
     )

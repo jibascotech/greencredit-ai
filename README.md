@@ -4,10 +4,12 @@
 [![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
 [![Scikit--Learn](https://img.shields.io/badge/scikit--learn-1.6+-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org)
+[![ROC--AUC](https://img.shields.io/badge/ROC--AUC-0.8786-10B981?style=for-the-badge)](docs/model_evaluation.md)
+[![Brier Score](https://img.shields.io/badge/Brier%20Score-0.0818-10B981?style=for-the-badge)](docs/model_evaluation.md)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://sqlite.org)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?style=for-the-badge&logo=bootstrap&logoColor=white)](https://getbootstrap.com)
 
-**GreenCredit AI** is an AI-powered sustainable finance platform engineered for the **10Alytics Global Hackathon 2026 Finance Track**. It unites machine learning financial inclusion scoring for unbanked populations with taxonomy-aligned ESG sustainability ratings for climate-positive enterprises.
+**GreenCredit AI** is a premium sustainable finance SaaS platform engineered for the **10Alytics Global Hackathon 2026 Finance Track**. It combines a genuinely trained, calibrated, and explainable Machine Learning financial-inclusion model with a multi-pillar ESG assessment engine for preferential green commercial lending.
 
 ---
 
@@ -15,7 +17,7 @@
 
 - **Product Name:** GreenCredit AI
 - **Tagline:** *Intelligent Finance. Sustainable Future.*
-- **Design Experience:** Modern international fintech SaaS with responsive cards, subtle glassmorphism, accessible contrast, and clean data visualizations.
+- **Design Direction:** International fintech SaaS experience featuring clean typography (Inter / Manrope), glassmorphism cards, accessible contrast, responsive desktop/mobile layouts, and interactive Chart.js analytics.
 
 ### Brand Color Tokens
 | Color Name | Hex Code | Visual Preview | Purpose |
@@ -29,12 +31,28 @@
 
 ---
 
-## Core Pillars & Objectives
+## Machine Learning Pipeline & Empirical Benchmarks
 
-1. **Machine Learning Financial Inclusion Prediction:** Assesses creditworthiness for unbanked and informal-economy individuals using mobile money transactions, utility payment consistency, and demographic indicators.
-2. **Sustainable Business & ESG Assessment:** Evaluates enterprise environmental footprint, circular waste management, social equity, and corporate governance to determine green loan eligibility and interest discount basis points.
-3. **Professional Fintech Web Application:** High-performance, modular PHP 8.2 backend with Bootstrap 5 presentation layer and interactive Chart.js analytics.
-4. **Interactive Analytics with Explainable AI (XAI):** Transparent feature attributions (SHAP format) and immutable audit trails to eliminate black-box opacity.
+The financial inclusion engine has transitioned from a baseline heuristic into a **genuinely trained machine learning pipeline** trained on the official FinMark Trust / Zindi *Financial Inclusion in Africa* dataset ($N = 23,524$ individual survey records across Kenya, Rwanda, Tanzania, and Uganda).
+
+### Empirical Model Performance (Holdout Test $N = 4,705$)
+| Metric | Selected Model (Gradient Boosting) | Random Forest | Logistic Regression (L2) |
+| :--- | :---: | :---: | :---: |
+| **ROC-AUC Score** | **0.8786** | 0.8736 | 0.8646 |
+| **PR-AUC (Avg Precision)** | **0.5981** | 0.5996 | 0.5733 |
+| **Holdout Accuracy** | **89.01%** | 79.53% | 79.11% |
+| **Precision (Banked Class)** | **70.31%** | 38.30% | 37.82% |
+| **Brier Calibration Score** | **0.0818** *(Well-calibrated)* | 0.1445 | 0.1530 |
+| **5-Fold CV Mean ROC-AUC** | **0.8612 ± 0.0092** | 0.8587 ± 0.0124 | 0.8472 ± 0.0097 |
+
+> **Calibration Rationale:** In fintech risk assessment, calibrated probabilities are critical. Gradient Boosting achieves a Brier score of **0.0818** (43.4% lower error than Random Forest), ensuring predicted probabilities directly correspond to empirical account ownership frequencies.
+
+### Top Predictors & Explainability (Permutation & SHAP)
+1. **Highest Education Attained (`education_level`):** $+0.084$ ROC-AUC impact.
+2. **Mobile Handset Access (`cellphone_access`):** $+0.050$ ROC-AUC impact.
+3. **Employment & Livelihood (`job_type`):** $+0.045$ ROC-AUC impact.
+4. **Country Environment (`country`):** $+0.040$ ROC-AUC impact.
+5. **Respondent Age (`age_of_respondent`):** $+0.028$ ROC-AUC impact.
 
 ---
 
@@ -45,43 +63,57 @@ green/
 ├── api/                               # Python FastAPI ML Microservice
 │   ├── app/
 │   │   ├── __init__.py
-│   │   ├── main.py                    # FastAPI entry point, CORS, routers
-│   │   ├── config.py                  # API settings & environment loader
+│   │   ├── main.py                    # FastAPI app, CORS, router mounts
+│   │   ├── config.py                  # Pydantic v2 settings & env loader
 │   │   ├── routes/                    # REST API endpoints
-│   │   │   ├── __init__.py
-│   │   │   ├── health.py              # Health check & system diagnostics
-│   │   │   ├── inclusion.py           # Financial inclusion prediction routes
-│   │   │   └── esg.py                 # Sustainable business & ESG routes
-│   │   ├── models/                    # Pydantic schemas (Request/Response)
-│   │   │   ├── __init__.py
-│   │   │   ├── inclusion_schema.py    # Inclusion input & output validation
-│   │   │   └── esg_schema.py          # ESG input & output validation
-│   │   └── services/                  # Business logic & baseline predictors
-│   │       ├── __init__.py
-│   │       ├── inclusion_service.py   # Inclusion scoring & explainable drivers
-│   │       └── esg_service.py         # Multi-pillar ESG rating & discount tiers
-│   ├── tests/                         # Microservice test suite
-│   │   ├── __init__.py
-│   │   └── test_api.py                # Unit & integration endpoint tests
-│   └── run.py                         # FastAPI runner script
+│   │   │   ├── health.py              # Health check & model diagnostics
+│   │   │   ├── inclusion.py           # Inclusion prediction & model metadata
+│   │   │   └── esg.py                 # Multi-pillar ESG assessment routes
+│   │   ├── models/                    # Pydantic request & response schemas
+│   │   │   ├── inclusion_schema.py    # Inclusion validation & metadata schema
+│   │   │   └── esg_schema.py          # ESG validation & discount tier schema
+│   │   ├── services/                  # Business logic & baseline fallback
+│   │   │   ├── inclusion_service.py   # Model inference dispatch & fallback
+│   │   │   └── esg_service.py         # Multi-pillar ESG rating & discount tiers
+│   │   └── ml/                        # ML Model Runtime
+│   │       ├── model_loader.py        # ModelManager singleton & inference engine
+│   │       └── financial_inclusion_model.joblib # Embedded model binary
+│   ├── tests/                         # Automated Pytest Suite
+│   │   └── test_api.py                # 6 unit & integration tests (100% pass)
+│   └── run.py                         # Microservice runner
 ├── config/                            # Core PHP Configuration
-│   ├── app.php                        # Brand tokens, constants, API health checker
-│   └── database.php                   # PDO SQLite connection & migration manager
-├── database/                          # Relational Storage & Schema
-│   ├── schema.sql                     # DDL definition with foreign keys & indexes
+│   ├── app.php                        # Brand tokens, constants, API health check
+│   ├── database.php                   # PDO SQLite connection & migrations
+│   └── repository.php                 # AssessmentRepository data access layer
+├── database/                          # SQLite Persistence & Schema
+│   ├── schema.sql                     # Relational DDL (5 tables, indexes)
 │   ├── init_db.php                    # CLI database migration script
-│   └── greencredit.sqlite             # SQLite database file (auto-generated)
+│   └── greencredit.sqlite             # Relational SQLite database
+├── data/                              # Data Pipeline (Excluded from Git)
+│   ├── raw/                           # Train.csv, Test.csv, VariableDefinitions.csv
+│   └── processed/                     # financial_inclusion_cleaned.csv
 ├── docs/                              # Project Documentation
-│   └── datasets.md                    # In-depth specification of IMF & Kaggle datasets
+│   ├── model_card.md                  # Comprehensive ML Model Card
+│   ├── data_dictionary.md             # Complete feature schema & variable dictionary
+│   ├── model_evaluation.md            # Empirical validation & cross-validation report
+│   ├── datasets.md                    # In-depth IMF & Kaggle integration guide
+│   └── figures/                       # Exploratory & model diagnostic plots
+├── models/                            # Model Checkpoints & Metadata
+│   ├── financial_inclusion_model.joblib # Serialized Pipeline binary
+│   └── model_metadata.json            # Model parameters, metrics & feature list
 ├── public/                            # Client-Side Assets
-│   ├── css/
-│   │   └── style.css                  # GreenCredit AI CSS Design System
-│   └── js/
-│       └── app.js                     # Front-end orchestrator & API ping tool
-├── templates/                         # PHP Modular Layouts
+│   ├── css/style.css                  # Custom fintech SaaS CSS Design System
+│   └── js/app.js                      # Client orchestrator, Chart.js & API sync
+├── scripts/ml/                        # Reproducible ML Pipeline Scripts
+│   ├── download_data.py               # Dataset acquisition script
+│   ├── explore_data.py                # Exploratory data analysis & figure generator
+│   ├── prepare_data.py                # Cleaning & preprocessing script
+│   └── train_models.py                # Model training, tuning, evaluation & export
+├── templates/                         # Modular PHP Layouts
 │   ├── header.php                     # Navigation, typography, brand assets
 │   └── footer.php                     # Footer, hackathon metadata, scripts
-├── index.php                          # Foundation web application landing page
+├── index.php                          # Single-page fintech SaaS dashboard (7 modules)
+├── api_handler.php                    # Secure PHP API gateway for SQLite audits
 ├── requirements.txt                   # Python dependencies (FastAPI, Scikit-learn, etc.)
 ├── .gitignore                         # Git exclusion rules
 └── README.md                          # Project documentation (this file)
@@ -89,27 +121,27 @@ green/
 
 ---
 
-## Database Schema (SQLite)
+## 7 Integrated Dashboard Modules
 
-The database schema is defined in `database/schema.sql` and includes:
-
-1. `users`: Stores credit officers, risk analysts, ESG auditors, and administrators.
-2. `financial_inclusion_assessments`: Tracks applicant demographics, mobile money usage, informal income ratio, ML inclusion probability, synthetic credit score, and risk tier.
-3. `sustainable_business_assessments`: Tracks business profile, carbon intensity, renewable energy share, waste diversion, fair wages, governance checks, composite ESG score, and recommended interest discount (bps).
-4. `ai_audit_logs`: Immutable audit log capturing every inference payload, output, explanation summary, execution latency, and client IP for compliance.
-5. `system_settings`: Key-value registry for system parameters and hackathon metadata.
+1. **Overview Dashboard:** Executive KPI meters, credit-tier and ESG doughnut charts, and recent activity audit log.
+2. **Financial Inclusion Assessor:** Live inference form evaluating respondents using the trained Gradient Boosting model with SHAP/permutation explainability drivers and benchmark presets.
+3. **Sustainable Business ESG Assessor:** Multi-pillar ESG rating form calculating Environmental, Social, Governance composite scores, green credit eligibility, and recommended rate discount (bps).
+4. **Credit & Sustainability Analytics:** Multi-axis Chart.js visualizations covering score-to-probability correlations, sectoral ESG benchmarks, demographic distributions, and discount incentive schedules.
+5. **Assessment History & Audit Registry:** Searchable, filterable audit registry with interactive modal viewer displaying raw JSON payloads and execution metrics.
+6. **Dataset & Model Governance:** Detailed documentation of the empirical Zindi dataset ($N=23,524$), model parameters, validation metrics, and IMF FAS alignment.
+7. **Platform Settings & Diagnostics:** Live FastAPI microservice status ping, database connectivity check, and audit data reset utility.
 
 ---
 
 ## Getting Started
 
 ### Prerequisites
-- **PHP 8.1+** (e.g. bundled in XAMPP at `C:\xampp\php\php.exe`) with `pdo_sqlite` enabled.
+- **PHP 8.1+** (e.g., bundled in XAMPP at `C:\xampp\php\php.exe`) with `pdo_sqlite` enabled.
 - **Python 3.10+** (tested on Python 3.14).
-- **Web Server:** XAMPP Apache or PHP built-in server.
+- **Web Server:** XAMPP Apache or PHP built-in web server.
 
 ### 1. Database Setup
-Initialize the SQLite database and run all migrations:
+Initialize the SQLite relational schema:
 ```bash
 # Using XAMPP PHP:
 C:\xampp\php\php.exe database/init_db.php
@@ -118,8 +150,8 @@ C:\xampp\php\php.exe database/init_db.php
 php database/init_db.php
 ```
 
-### 2. Python Microservice Setup
-Install the required Python dependencies:
+### 2. Python Environment & Microservice Setup
+Install dependencies:
 ```bash
 python -m pip install -r requirements.txt
 ```
@@ -128,43 +160,34 @@ Launch the FastAPI microservice:
 ```bash
 python api/run.py
 ```
-The microservice will run on `http://127.0.0.1:8000`:
-- **Interactive Swagger Docs:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- **ReDoc Documentation:** [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
-- **Health Check:** [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
+- **Service Root:** `http://127.0.0.1:8000`
+- **Interactive Swagger Docs:** `http://127.0.0.1:8000/docs`
+- **Health & ML Status:** `http://127.0.0.1:8000/health`
+- **Model Info:** `http://127.0.0.1:8000/api/v1/inclusion/model-info`
 
-### 3. Running the PHP Web Application
-- **Via XAMPP:** Start Apache in XAMPP Control Panel and navigate to [http://localhost/green/](http://localhost/green/).
+### 3. Launch the PHP Web Application
+- **Via XAMPP Apache:** Place in `C:\xampp\htdocs\green` and navigate to `http://localhost/green/`.
 - **Via PHP Built-in Server:**
   ```bash
   C:\xampp\php\php.exe -S localhost:8080
   ```
-  Then visit [http://localhost:8080](http://localhost:8080).
+  Then visit `http://localhost:8080`.
 
 ### 4. Running Microservice Tests
-Execute the unit and integration tests:
+Execute the automated test suite:
 ```bash
-python -c "import sys; sys.path.insert(0, 'api'); import tests.test_api as t; t.test_root_endpoint(); t.test_health_endpoint(); t.test_inclusion_prediction(); t.test_esg_assessment(); print('All tests passed!')"
+python -m pytest api/tests/test_api.py -v
 ```
+All 6 tests verify root, health, model-info, trained prediction, heuristic fallback, and ESG scoring.
 
 ---
 
-## Recommended Data Sources
+## Ethical AI, Fairness & Responsible Finance
 
-Detailed empirical data sources and integration specifications are documented in [`docs/datasets.md`](docs/datasets.md):
-- **IMF Financial Access Survey (FAS):** [https://www.imf.org/en/Data](https://www.imf.org/en/Data)
-- **IMF Climate Change Indicators Dashboard (CID):** [https://climatedata.imf.org/](https://climatedata.imf.org/)
-- **Kaggle Financial Inclusion in Africa:** [https://www.kaggle.com/datasets](https://www.kaggle.com/datasets)
-- **Kaggle ESG & Credit Risk Benchmarks:** [https://www.kaggle.com/datasets](https://www.kaggle.com/datasets)
-
----
-
-## Ethical AI & Responsible Lending Statement
-
-GreenCredit AI follows responsible AI principles:
-- **No Demonstration Data Fabricated as Ground Truth:** Initial foundation endpoints deliver structured, deterministic baseline heuristics clearly flagged as `is_demonstration_baseline = true`. No unverified model accuracy metrics are claimed prior to empirical model training.
-- **Fairness & Non-Discrimination:** Models are designed with demographic parity audits to prevent bias across gender, age, and regional categories.
-- **Explainability by Design:** Every credit assessment produces explainable feature attribution (SHAP-compatible) to inform borrowers how to improve their eligibility.
+- **Empirical Ground Truth:** All financial inclusion model metrics are derived from real survey records ($N=23,524$). No metrics or approvals are manufactured.
+- **Account Ownership vs Credit Risk:** Predictions model formal commercial bank account ownership in East Africa. The system explicitly disclaims that account ownership is NOT credit default risk or an automated lending rejection.
+- **Fairness & Demographic Parity:** Models are audited across gender, age groups, urban/rural locations, and countries. The low permutation weight for gender ($+0.005$) prevents bias amplification.
+- **Zero Black-Box Opacity:** Every assessment returns explicit, signed feature contributions and is logged immutably in SQLite for regulatory auditability.
 
 ---
 
