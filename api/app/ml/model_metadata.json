@@ -1,0 +1,251 @@
+{
+  "model_version": "v1.0.0-gradient-boosting",
+  "selected_model": "Gradient Boosting",
+  "metrics": {
+    "roc_auc": 0.8786,
+    "pr_auc": 0.5981,
+    "accuracy": 0.8901,
+    "balanced_accuracy": 0.6765,
+    "precision": 0.7031,
+    "recall": 0.3792,
+    "f1_score": 0.4926,
+    "brier_score": 0.0818,
+    "confusion_matrix": [
+      [
+        3937,
+        106
+      ],
+      [
+        411,
+        251
+      ]
+    ]
+  },
+  "all_model_benchmarks": {
+    "Logistic Regression": {
+      "roc_auc": 0.8646,
+      "pr_auc": 0.5733,
+      "accuracy": 0.7911,
+      "balanced_accuracy": 0.7786,
+      "precision": 0.3792,
+      "recall": 0.7613,
+      "f1_score": 0.5063,
+      "brier_score": 0.153,
+      "confusion_matrix": [
+        [
+          3218,
+          825
+        ],
+        [
+          158,
+          504
+        ]
+      ]
+    },
+    "Random Forest": {
+      "roc_auc": 0.8736,
+      "pr_auc": 0.5996,
+      "accuracy": 0.7953,
+      "balanced_accuracy": 0.7912,
+      "precision": 0.3878,
+      "recall": 0.7855,
+      "f1_score": 0.5192,
+      "brier_score": 0.1445,
+      "confusion_matrix": [
+        [
+          3222,
+          821
+        ],
+        [
+          142,
+          520
+        ]
+      ]
+    },
+    "Gradient Boosting": {
+      "roc_auc": 0.8786,
+      "pr_auc": 0.5981,
+      "accuracy": 0.8901,
+      "balanced_accuracy": 0.6765,
+      "precision": 0.7031,
+      "recall": 0.3792,
+      "f1_score": 0.4926,
+      "brier_score": 0.0818,
+      "confusion_matrix": [
+        [
+          3937,
+          106
+        ],
+        [
+          411,
+          251
+        ]
+      ]
+    }
+  },
+  "cv_results": {
+    "Logistic Regression": {
+      "cv_roc_auc_mean": 0.847241872637181,
+      "cv_roc_auc_std": 0.009662389953408526,
+      "cv_pr_auc_mean": 0.5560622668657423,
+      "cv_pr_auc_std": 0.026190996461064528,
+      "cv_balanced_acc_mean": 0.7642442605926323,
+      "cv_f1_mean": 0.4919633881669738
+    },
+    "Random Forest": {
+      "cv_roc_auc_mean": 0.8586823190041102,
+      "cv_roc_auc_std": 0.01235369140833133,
+      "cv_pr_auc_mean": 0.5746333909528945,
+      "cv_pr_auc_std": 0.0313110012295923,
+      "cv_balanced_acc_mean": 0.7749676448483395,
+      "cv_f1_mean": 0.5046138810804293
+    },
+    "Gradient Boosting": {
+      "cv_roc_auc_mean": 0.8612345876287388,
+      "cv_roc_auc_std": 0.009172298629578603,
+      "cv_pr_auc_mean": 0.5758944681611864,
+      "cv_pr_auc_std": 0.020194156879568288,
+      "cv_balanced_acc_mean": 0.6671390390647163,
+      "cv_f1_mean": 0.4740773841837903
+    }
+  },
+  "fairness_audit": {
+    "gender_of_respondent": {
+      "Male": {
+        "n_samples": 1913,
+        "actual_banked_pct": 18.71,
+        "predicted_banked_pct": 11.03,
+        "true_positive_rate": 41.9,
+        "false_positive_rate": 3.92,
+        "false_negative_rate": 58.1,
+        "subgroup_roc_auc": 0.8642
+      },
+      "Female": {
+        "n_samples": 2792,
+        "actual_banked_pct": 10.89,
+        "predicted_banked_pct": 5.23,
+        "true_positive_rate": 33.22,
+        "false_positive_rate": 1.81,
+        "false_negative_rate": 66.78,
+        "subgroup_roc_auc": 0.8834
+      }
+    },
+    "location_type": {
+      "Urban": {
+        "n_samples": 1809,
+        "actual_banked_pct": 19.07,
+        "predicted_banked_pct": 14.1,
+        "true_positive_rate": 51.59,
+        "false_positive_rate": 5.26,
+        "false_negative_rate": 48.41,
+        "subgroup_roc_auc": 0.8886
+      },
+      "Rural": {
+        "n_samples": 2896,
+        "actual_banked_pct": 10.95,
+        "predicted_banked_pct": 3.52,
+        "true_positive_rate": 23.03,
+        "false_positive_rate": 1.12,
+        "false_negative_rate": 76.97,
+        "subgroup_roc_auc": 0.863
+      }
+    },
+    "country": {
+      "Kenya": {
+        "n_samples": 1209,
+        "actual_banked_pct": 25.97,
+        "predicted_banked_pct": 16.29,
+        "true_positive_rate": 44.9,
+        "false_positive_rate": 6.26,
+        "false_negative_rate": 55.1,
+        "subgroup_roc_auc": 0.8367
+      },
+      "Rwanda": {
+        "n_samples": 1746,
+        "actual_banked_pct": 11.17,
+        "predicted_banked_pct": 4.7,
+        "true_positive_rate": 25.13,
+        "false_positive_rate": 2.13,
+        "false_negative_rate": 74.87,
+        "subgroup_roc_auc": 0.8427
+      },
+      "Tanzania": {
+        "n_samples": 1277,
+        "actual_banked_pct": 9.16,
+        "predicted_banked_pct": 4.46,
+        "true_positive_rate": 38.46,
+        "false_positive_rate": 1.03,
+        "false_negative_rate": 61.54,
+        "subgroup_roc_auc": 0.9059
+      },
+      "Uganda": {
+        "n_samples": 473,
+        "actual_banked_pct": 7.61,
+        "predicted_banked_pct": 4.44,
+        "true_positive_rate": 44.44,
+        "false_positive_rate": 1.14,
+        "false_negative_rate": 55.56,
+        "subgroup_roc_auc": 0.9092
+      }
+    },
+    "age_group": {
+      "16-25": {
+        "n_samples": 1098,
+        "actual_banked_pct": 8.65,
+        "predicted_banked_pct": 4.01,
+        "true_positive_rate": 30.53,
+        "false_positive_rate": 1.5,
+        "false_negative_rate": 69.47,
+        "subgroup_roc_auc": 0.8777
+      },
+      "26-35": {
+        "n_samples": 1340,
+        "actual_banked_pct": 16.49,
+        "predicted_banked_pct": 10.22,
+        "true_positive_rate": 45.25,
+        "false_positive_rate": 3.31,
+        "false_negative_rate": 54.75,
+        "subgroup_roc_auc": 0.8742
+      },
+      "36-50": {
+        "n_samples": 1209,
+        "actual_banked_pct": 17.12,
+        "predicted_banked_pct": 9.68,
+        "true_positive_rate": 39.61,
+        "false_positive_rate": 3.49,
+        "false_negative_rate": 60.39,
+        "subgroup_roc_auc": 0.8742
+      },
+      "51+": {
+        "n_samples": 1058,
+        "actual_banked_pct": 13.14,
+        "predicted_banked_pct": 5.58,
+        "true_positive_rate": 28.78,
+        "false_positive_rate": 2.07,
+        "false_negative_rate": 71.22,
+        "subgroup_roc_auc": 0.8714
+      }
+    }
+  },
+  "permutation_importance": {
+    "education_level": 0.08448,
+    "cellphone_access": 0.05038,
+    "job_type": 0.04496,
+    "country": 0.04039,
+    "age_of_respondent": 0.02777,
+    "location_type": 0.01514,
+    "gender_of_respondent": 0.00513,
+    "year": 0.00502,
+    "relationship_with_head": 0.00219,
+    "marital_status": 0.0012,
+    "household_size": 0.00087
+  },
+  "dataset_metadata": {
+    "name": "Financial Inclusion in Africa (Zindi / FinMark Trust)",
+    "total_records": 23524,
+    "train_records": 18819,
+    "test_records": 4705,
+    "target": "bank_account (1=Yes, 0=No)",
+    "base_rate_banked": 0.1408
+  }
+}

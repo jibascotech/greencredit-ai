@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     )
     API_V1_STR: str = "/api/v1"
     
-    # CORS Origins (Allow PHP Frontend on XAMPP / Localhost)
+    # CORS Origins (Allow Localhost, Local Ports, and Production Vercel Deployments)
     ALLOWED_ORIGINS: List[str] = [
         "http://localhost",
         "http://127.0.0.1",
@@ -23,6 +23,8 @@ class Settings(BaseSettings):
         "http://localhost:8080",
         "http://127.0.0.1:8080",
         "http://localhost/green",
+        "https://greencredit-ai.vercel.app",
+        "https://greencredit.vercel.app",
     ]
 
     # Host & Port

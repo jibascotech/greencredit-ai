@@ -36,16 +36,24 @@ class ModelManager:
         return cls._instance
 
     def load_model(self) -> bool:
-        """Attempt to load and validate the trained model artifact."""
+        """Attempt to load and validate the trained model artifact across candidate search paths."""
+        candidate_paths = [
+            MODEL_PATH_PRIMARY,
+            MODEL_PATH_FALLBACK,
+            os.path.abspath(os.path.join(os.getcwd(), "models", "financial_inclusion_model.joblib")),
+            os.path.abspath(os.path.join(os.getcwd(), "api", "app", "ml", "financial_inclusion_model.joblib")),
+            os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "models", "financial_inclusion_model.joblib")),
+        ]
+
         target_path = None
-        if os.path.exists(MODEL_PATH_PRIMARY):
-            target_path = MODEL_PATH_PRIMARY
-        elif os.path.exists(MODEL_PATH_FALLBACK):
-            target_path = MODEL_PATH_FALLBACK
+        for p in candidate_paths:
+            if os.path.exists(p):
+                target_path = p
+                break
 
         if not target_path:
             self._is_loaded = False
-            self._load_error = f"Model artifact not found at {MODEL_PATH_PRIMARY} or {MODEL_PATH_FALLBACK}."
+            self._load_error = f"Model artifact not found in candidate paths: {candidate_paths}."
             logger.warning(self._load_error)
             return False
 
