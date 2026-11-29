@@ -4,6 +4,20 @@ version = "1.0.0"
 description = "GreenCredit AI - Intelligent Finance & Sustainable Business Platform"
 readme = "README.md"
 requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.29.0",
+    "pydantic>=2.6.0",
+    "pydantic-settings>=2.2.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "scikit-learn>=1.4.0",
+    "scipy>=1.12.0",
+    "joblib>=1.3.2",
+    "python-dotenv>=1.0.1",
+    "httpx>=0.27.0",
+    "requests>=2.31.0",
+]
 
 [tool.vercel]
 entrypoint = "api.app.main:app"
